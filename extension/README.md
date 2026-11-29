@@ -2,6 +2,16 @@
 
 在 `x.com` 页面里，用你自己的登录态批量取关 HackMirror 选中的账号。
 
+**直接下载打包好的 zip：**
+<https://github.com/hackdeacon/HackMirror/releases/latest>
+
+自己打包：
+
+```bash
+./scripts/package-extension.sh
+# 生成 dist/hackmirror-extension-<version>.zip
+```
+
 - 不保存、不上传任何凭据
 - 取关请求在 `x.com` 页面内以你的会话执行
 - 默认每个账号间隔 2–3.5 秒，按 `Esc` 或扩展里的「停止」可中断

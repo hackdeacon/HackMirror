@@ -84,6 +84,8 @@ mirror.mjs    命令行，复用同一核心
 - **取关脚本**：生成一段脚本，复制到已登录的 `x.com` 控制台执行；带 2–3.5 秒间隔，按 `Esc` 可停止
 - **复制取关清单**：复制 JSON 清单，配合 [`extension/`](./extension/) 浏览器扩展使用
 
+浏览器扩展下载：<https://github.com/hackdeacon/HackMirror/releases/latest>
+
 > 直接在本站批量取关是做不到的：取关需要 x.com 的登录态，跨域页面读不到 Cookie，也不应该把凭据交给第三方站点。
 > 取关脚本和扩展都是在你自己的 `x.com` 会话里执行，不保存凭据。
 >

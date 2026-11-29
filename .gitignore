@@ -7,6 +7,7 @@ node_modules/
 # 本地运行产物 / 缓存
 .mirror-cache/
 .wrangler/
+dist/
 *.log
 
 # 抓取结果（含他人数据，不要提交）
