@@ -881,9 +881,7 @@
           state.scan = scan;
           finishProgress(scan);
           renderScan(scan, { fromCache: true });
-          try {
-            history.replaceState(null, '', `?u=${encodeURIComponent(scan.profile.handle)}`);
-          } catch {}
+          updateUrl(scan.profile.handle);
           return;
         }
       }
@@ -914,9 +912,7 @@
         : (fn) => setTimeout(fn, 0);
       scheduleCache(() => void cachePut(serializeScan(scan)).catch(() => {}));
 
-      try {
-        history.replaceState(null, '', `?u=${encodeURIComponent(scan.profile.handle)}`);
-      } catch {}
+      updateUrl(scan.profile.handle);
     } catch (e) {
       if (e.name === 'AbortError') {
         if (state.cancelled) {
@@ -1064,6 +1060,16 @@
       fetchedAt: Date.now(),
       serverStats: data.stats,
     };
+  }
+
+  function updateUrl(handle) {
+    // 路由为 /用户名，保留其他参数（如 ?scan=）
+    try {
+      const params = new URLSearchParams(location.search);
+      params.delete('u');
+      const qs = params.toString();
+      history.replaceState(null, '', `/${encodeURIComponent(handle)}${qs ? `?${qs}` : ''}`);
+    } catch {}
   }
 
   /** 回退方案：浏览器直连 FxTwitter（纯静态部署时使用） */
@@ -2194,13 +2200,15 @@
   markVisitedToggle.checked = state.markVisited;
   selectToggle.checked = state.selectMode;
 
+  // 支持 /用户名 路径直达，兼容旧的 ?u= 参数
+  const pathSeg = location.pathname.split('/').filter(Boolean);
+  const pathHandle =
+    pathSeg.length === 1 ? normalizeHandle(decodeURIComponent(pathSeg[0])) : null;
   const q = new URLSearchParams(location.search).get('u');
-  if (q) {
-    const handle = normalizeHandle(q);
-    if (handle) {
-      input.value = handle;
-      scanAccount(handle);
-    }
+  const initial = normalizeHandle(q || '') || pathHandle;
+  if (initial) {
+    input.value = initial;
+    scanAccount(initial);
   } else {
     input.focus();
   }

@@ -132,9 +132,22 @@ const webServer = http.createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-cache');
     res.end(body);
   } catch {
-    res.statusCode = 404;
-    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.end('not found');
+    // SPA 回退：无后缀的导航路径返回 index.html，支持 /用户名 直达
+    if (extname(pathname)) {
+      res.statusCode = 404;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      return res.end('not found');
+    }
+    try {
+      const body = await readFile(join(webDir, 'index.html'));
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.end(body);
+    } catch {
+      res.statusCode = 404;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.end('not found');
+    }
   }
 });
 
