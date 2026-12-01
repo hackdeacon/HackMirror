@@ -134,66 +134,23 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
- * Primary Nav (Ollama Style)
- * --------------------------------------------------------------------------- */
-.site-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 56px;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 0 20px;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink);
-  text-decoration: none;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 18px;
-  letter-spacing: -0.01em;
-}
-
-.brand-icon {
-  font-size: 20px;
-  line-height: 1;
-}
-
-.brand span {
-  color: var(--body);
-  font-weight: 400;
-  font-size: 14px;
-}
-
-.badge-local {
-  border: 1px solid var(--hairline);
-  background: var(--surface-soft);
-  color: var(--charcoal);
-  border-radius: var(--rounded-full);
-  padding: 4px 12px;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-/* ---------------------------------------------------------------------------
- * Layout Container
+ * Layout Container（去掉页眉页脚后整体居中）
  * --------------------------------------------------------------------------- */
 .page {
   max-width: 760px;
   margin: 0 auto;
-  padding: 0 20px 88px;
+  padding: 24px 20px 48px;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 /* ---------------------------------------------------------------------------
  * Hero (Ollama Style: Center-aligned, SF Pro Rounded, single pill CTA)
  * --------------------------------------------------------------------------- */
 .hero {
-  padding: 64px 0 48px;
+  padding: 16px 0 40px;
   text-align: center;
 }
 
@@ -968,31 +925,6 @@ select:focus {
 .more-btn {
   display: flex;
   margin: 0;
-}
-
-/* ---------------------------------------------------------------------------
- * Footer (Ollama Minimalist Footer)
- * --------------------------------------------------------------------------- */
-.site-footer {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 32px 20px;
-  border-top: 1px solid var(--hairline);
-  color: var(--body);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.site-footer p {
-  margin: 0 0 6px;
-}
-
-.site-footer code {
-  font-family: var(--font-mono);
-  background: var(--surface-soft);
-  padding: 2px 6px;
-  border-radius: var(--rounded-sm);
-  color: var(--ink);
 }
 
 /* Toast */
