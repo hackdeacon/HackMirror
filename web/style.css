@@ -196,7 +196,7 @@ body {
 }
 
 .input-prefix {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 16px;
   font-weight: 600;
   color: var(--mute);
