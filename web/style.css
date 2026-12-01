@@ -108,6 +108,7 @@ body {
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -140,6 +141,9 @@ body {
   max-width: 760px;
   margin: 0 auto;
   padding: 24px 20px 48px;
+  padding-top: max(24px, env(safe-area-inset-top));
+  padding-bottom: calc(48px + env(safe-area-inset-bottom));
+  min-height: 100vh;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -1004,28 +1008,57 @@ select:focus {
  * Responsive
  * --------------------------------------------------------------------------- */
 @media (max-width: 720px) {
+  .page {
+    padding: 16px 16px calc(40px + env(safe-area-inset-bottom));
+  }
+
+  .hero {
+    padding: 8px 0 32px;
+  }
+
   .hero h1 {
     font-size: 28px;
   }
 
   .scan-form {
     flex-direction: column;
-    padding: 8px;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px;
     border-radius: var(--rounded-lg);
+  }
+
+  .scan-form .input-prefix {
+    display: none;
   }
 
   .scan-form input {
     width: 100%;
-    padding: 8px;
+    font-size: 16px; /* 避免 iOS 聚焦时自动放大 */
+    padding: 4px 2px;
   }
 
   .scan-form .btn {
     width: 100%;
-    margin-top: 6px;
+    margin-top: 2px;
   }
 
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 14px 16px;
+  }
+
+  .profile-card {
+    padding: 16px;
+  }
+
+  .toolbar {
+    gap: 10px;
+    margin: 16px 0 12px;
   }
 
   .toolbar-actions {
@@ -1039,5 +1072,55 @@ select:focus {
 
   .profile-badge {
     display: none;
+  }
+
+  .result-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .selection-bar {
+    padding: 10px;
+  }
+
+  .mirror-item a {
+    padding: 12px 2px;
+  }
+
+  .row-check {
+    width: 20px;
+    height: 20px;
+    margin-left: 4px;
+  }
+
+  .script-dialog {
+    width: 94vw;
+  }
+
+  .script-dialog form {
+    padding: 16px;
+    max-height: 85vh;
+    max-height: 85dvh;
+    overflow: auto;
+  }
+
+  .script-dialog textarea {
+    height: 300px;
+    height: min(300px, 40dvh);
+    font-size: 16px; /* 避免 iOS 聚焦时自动放大 */
+  }
+}
+
+/* 触屏设备放大点按区域 */
+@media (pointer: coarse) {
+  .toggle input {
+    width: 17px;
+    height: 17px;
+  }
+
+  .row-check {
+    width: 20px;
+    height: 20px;
   }
 }
