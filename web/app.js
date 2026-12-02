@@ -39,7 +39,6 @@
   const MAX_FOLLOWING = 50000;
   const MAX_FOLLOWERS = 50000;
   const MAX_PAGES = 5000;
-  const BIG_FANS = 10000;
   const WORKERS = 4;
   const RPS = 8;
   const PAGE_SIZE = 60;
@@ -73,7 +72,7 @@
   const oweCount = $('#owe-count');
   const blueOnly = $('#blue-only');
   const noBlue = $('#no-blue');
-  const noBig = $('#no-big');
+  const noBigSelect = $('#no-big-select');
   const noLock = $('#no-lock');
   const markVisitedToggle = $('#mark-visited');
   const clearVisitedBtn = $('#clear-visited');
@@ -159,7 +158,7 @@
     tab: 'notBack',
     blueOnly: false,
     noBlue: false,
-    noBig: false,
+    bigCutoff: 0,
     noLock: false,
     markVisited: loadMarkVisited(),
     visited: loadVisited(),
@@ -1406,13 +1405,13 @@
 
   function getFiltered() {
     if (!state.scan) return [];
-    // 缓存键：tab + blueOnly + noBlue + noBig + noLock + query + sort，扫描数据不变时直接复用
-    const key = `${state.tab}|${state.blueOnly}|${state.noBlue}|${state.noBig}|${state.noLock}|${state.query}|${state.sort}`;
+    // 缓存键：tab + blueOnly + noBlue + bigCutoff + noLock + query + sort，扫描数据不变时直接复用
+    const key = `${state.tab}|${state.blueOnly}|${state.noBlue}|${state.bigCutoff}|${state.noLock}|${state.query}|${state.sort}`;
     if (state._filteredKey === key && state._filteredCache) return state._filteredCache;
     let list = state.scan[state.tab] || [];
     if (state.blueOnly) list = list.filter((u) => u.verified);
     if (state.noBlue) list = list.filter((u) => !u.verified);
-    if (state.noBig) list = list.filter((u) => u.followers < BIG_FANS);
+    if (state.bigCutoff > 0) list = list.filter((u) => u.followers < state.bigCutoff);
     if (state.noLock) list = list.filter((u) => !u.protected);
     const q = state.query.trim().toLowerCase();
     if (q) {
@@ -1455,9 +1454,9 @@
         } else if (state.noBlue) {
           strong.textContent = '这里全是蓝V';
           p.textContent = '没有非蓝V账号，取消“不看蓝V”再看看。';
-        } else if (state.noBig) {
-          strong.textContent = '这里没有万粉以下的账号';
-          p.textContent = '全部都是万粉及以上，取消“不看万粉”再看看。';
+        } else if (state.bigCutoff > 0) {
+          strong.textContent = '这里没有符合条件的账号';
+          p.textContent = `全部账号的粉丝数都 ≥ ${fmt(state.bigCutoff)}，把「粉丝数过滤」调高再看看。`;
         } else if (state.noLock) {
           strong.textContent = '这里没有非锁推账号';
           p.textContent = '这里都是锁推账号，取消“不看锁推”再看看。';
@@ -1500,8 +1499,12 @@
     ];
     if (state.blueOnly) bits.push(`蓝V ${fmt(blueCount)} 人`);
     if (state.noBlue) bits.push(`非蓝V ${fmt(all.length - blueCount)} 人`);
-    if (state.noBig) {
-      bits.push(`万粉以下 ${fmt(all.filter((u) => u.followers < BIG_FANS).length)} 人`);
+    if (state.bigCutoff > 0) {
+      bits.push(
+        `粉丝 < ${fmt(state.bigCutoff)} 的 ${fmt(
+          all.filter((u) => u.followers < state.bigCutoff).length,
+        )} 人`,
+      );
     }
     if (state.noLock) {
       bits.push(`锁推 ${fmt(all.filter((u) => u.protected).length)} 人`);
@@ -1674,7 +1677,7 @@
     state.tab = 'notBack';
     state.blueOnly = false;
     state.noBlue = false;
-    state.noBig = false;
+    state.bigCutoff = 0;
     state.noLock = false;
     state.selectMode = false;
     state.selected.clear();
@@ -1684,7 +1687,7 @@
     invalidateFilteredCache();
     blueOnly.checked = false;
     noBlue.checked = false;
-    noBig.checked = false;
+    noBigSelect.value = '0';
     noLock.checked = false;
     selectToggle.checked = false;
     searchInput.value = '';
@@ -2003,8 +2006,8 @@
     renderList();
   });
 
-  noBig.addEventListener('change', () => {
-    state.noBig = noBig.checked;
+  noBigSelect.addEventListener('change', () => {
+    state.bigCutoff = Number(noBigSelect.value) || 0;
     state.limit = PAGE_SIZE;
     renderList();
   });

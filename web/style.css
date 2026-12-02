@@ -138,7 +138,7 @@ body {
  * Layout Container（去掉页眉页脚后整体居中）
  * --------------------------------------------------------------------------- */
 .page {
-  max-width: 920px;
+  max-width: 940px;
   margin: 0 auto;
   padding: 24px 20px 48px;
   padding-top: max(24px, env(safe-area-inset-top));
