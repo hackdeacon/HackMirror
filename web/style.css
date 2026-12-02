@@ -608,6 +608,18 @@ body {
 }
 
 /* Tabs (Ollama Pill Filter) */
+.list-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.list-head .tabs {
+  flex: 0 0 auto;
+}
+
 .tabs {
   display: flex;
   gap: 6px;
@@ -649,7 +661,7 @@ body {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin: 20px 0 14px;
+  margin: 0 0 14px;
 }
 
 .toggle {
@@ -778,7 +790,9 @@ select:focus {
   position: relative;
   display: flex;
   align-items: center;
-  margin: 0 0 12px;
+  flex: 1 1 200px;
+  min-width: 160px;
+  margin: 0;
 }
 
 .search-bar input {
@@ -1100,6 +1114,15 @@ select:focus {
 
   .search-bar input {
     font-size: 16px; /* 避免 iOS 聚焦时自动放大 */
+  }
+
+  .list-head {
+    gap: 10px;
+  }
+
+  .search-bar {
+    flex: 1 1 100%;
+    min-width: 0;
   }
 
   .stats-grid {
