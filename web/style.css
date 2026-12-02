@@ -138,7 +138,7 @@ body {
  * Layout Container（去掉页眉页脚后整体居中）
  * --------------------------------------------------------------------------- */
 .page {
-  max-width: 760px;
+  max-width: 920px;
   margin: 0 auto;
   padding: 24px 20px 48px;
   padding-top: max(24px, env(safe-area-inset-top));
@@ -668,14 +668,13 @@ body {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px 14px;
+  gap: 10px 12px;
 }
 
-.toolbar-right {
+.toolbar-actions {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-left: auto;
 }
 
@@ -726,10 +725,8 @@ select:focus {
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-.toolbar-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.toolbar-actions .btn {
+  white-space: nowrap;
 }
 
 .list-note {
@@ -804,10 +801,14 @@ select:focus {
   position: relative;
   display: flex;
   align-items: center;
-  flex: 0 0 240px;
-  width: 240px;
+  flex: 0 1 260px;
+  width: 260px;
   min-width: 0;
-  margin: 0 0 0 auto;
+  margin: 0;
+}
+
+.list-sort {
+  margin-left: auto;
 }
 
 .search-bar input {
@@ -1142,8 +1143,12 @@ select:focus {
     margin-left: 0;
   }
 
-  .toolbar-right {
+  .list-sort {
     margin-left: 0;
+    width: 100%;
+  }
+
+  .list-sort select {
     width: 100%;
   }
 
@@ -1162,7 +1167,7 @@ select:focus {
 
   .toolbar {
     gap: 10px;
-    margin: 16px 0 12px;
+    margin: 0 0 12px;
   }
 
   .toolbar-actions {
