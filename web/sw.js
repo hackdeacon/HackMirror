@@ -1,5 +1,5 @@
 // HackMirror Service Worker
-const VERSION = '16';
+const VERSION = '17';
 const CACHE_NAME = `hackmirror-v${VERSION}`;
 const STATIC_ASSETS = [
   '/',

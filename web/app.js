@@ -89,6 +89,8 @@
   const scriptDialog = $('#script-dialog');
   const scriptText = $('#script-text');
   const copyScriptBtn = $('#copy-script');
+  const searchInput = $('#search-input');
+  const searchClear = $('#search-clear');
   const sortSelect = $('#sort-select');
   const copyBtn = $('#copy-btn');
   const jsonBtn = $('#json-btn');
@@ -163,6 +165,7 @@
     visited: loadVisited(),
     selectMode: false,
     selected: new Set(),
+    query: '',
     sort: 'recent',
     limit: PAGE_SIZE,
     lastHandle: '',
@@ -1403,14 +1406,21 @@
 
   function getFiltered() {
     if (!state.scan) return [];
-    // 缓存键：tab + blueOnly + noBlue + noBig + noLock + sort，扫描数据不变时直接复用
-    const key = `${state.tab}|${state.blueOnly}|${state.noBlue}|${state.noBig}|${state.noLock}|${state.sort}`;
+    // 缓存键：tab + blueOnly + noBlue + noBig + noLock + query + sort，扫描数据不变时直接复用
+    const key = `${state.tab}|${state.blueOnly}|${state.noBlue}|${state.noBig}|${state.noLock}|${state.query}|${state.sort}`;
     if (state._filteredKey === key && state._filteredCache) return state._filteredCache;
     let list = state.scan[state.tab] || [];
     if (state.blueOnly) list = list.filter((u) => u.verified);
     if (state.noBlue) list = list.filter((u) => !u.verified);
     if (state.noBig) list = list.filter((u) => u.followers < BIG_FANS);
     if (state.noLock) list = list.filter((u) => !u.protected);
+    const q = state.query.trim().toLowerCase();
+    if (q) {
+      list = list.filter(
+        (u) =>
+          u.handle.toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q),
+      );
+    }
     const result = sortUsers(list, state.sort);
     state._filteredCache = result;
     state._filteredKey = key;
@@ -1436,7 +1446,10 @@
         empty.className = 'empty-state';
         const strong = document.createElement('strong');
         const p = document.createElement('p');
-        if (state.blueOnly) {
+        if (state.query.trim()) {
+          strong.textContent = '没有匹配的账号';
+          p.textContent = `没有找到用户名或昵称包含「${state.query.trim()}」的人。`;
+        } else if (state.blueOnly) {
           strong.textContent = '这里没有蓝V';
           p.textContent = '换一个名单，或取消“只看蓝V”再看看。';
         } else if (state.noBlue) {
@@ -1665,6 +1678,7 @@
     state.noLock = false;
     state.selectMode = false;
     state.selected.clear();
+    state.query = '';
     state.sort = 'recent';
     state.limit = PAGE_SIZE;
     invalidateFilteredCache();
@@ -1673,6 +1687,8 @@
     noBig.checked = false;
     noLock.checked = false;
     selectToggle.checked = false;
+    searchInput.value = '';
+    searchClear.hidden = true;
     sortSelect.value = 'recent';
 
     renderProfile(scan, fromCache);
@@ -2010,6 +2026,26 @@
     saveVisited();
     renderList();
     showToast('已清除已看标记');
+  });
+
+  let searchTimer = 0;
+  searchInput.addEventListener('input', () => {
+    searchClear.hidden = !searchInput.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      state.query = searchInput.value;
+      state.limit = PAGE_SIZE;
+      renderList();
+    }, 120);
+  });
+
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    searchClear.hidden = true;
+    state.query = '';
+    state.limit = PAGE_SIZE;
+    renderList();
+    searchInput.focus();
   });
 
   function handleRowOpen(e) {

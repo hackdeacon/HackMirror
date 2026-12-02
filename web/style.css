@@ -773,6 +773,61 @@ select:focus {
   font-size: 13px;
 }
 
+/* 列表搜索 */
+.search-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 0 12px;
+}
+
+.search-bar input {
+  width: 100%;
+  padding: 8px 36px 8px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--rounded-full);
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: 0;
+}
+
+.search-bar input:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.search-bar input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rounded-full);
+  background: transparent;
+  color: var(--mute);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.search-clear:hover {
+  color: var(--ink);
+  background: var(--surface-soft);
+}
+
+.search-clear[hidden] {
+  display: none;
+}
+
 .mirror-item a {
   display: flex;
   align-items: center;
@@ -1041,6 +1096,10 @@ select:focus {
   .scan-form .btn {
     width: 100%;
     margin-top: 2px;
+  }
+
+  .search-bar input {
+    font-size: 16px; /* 避免 iOS 聚焦时自动放大 */
   }
 
   .stats-grid {
