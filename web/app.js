@@ -199,6 +199,11 @@
     return (x * 100).toFixed(x === 0 ? 0 : 1).replace(/\.0$/, '') + '%';
   }
 
+  function fansK(n) {
+    const k = Number(n) / 1000;
+    return `${Number.isInteger(k) ? k : k.toFixed(1)}k`;
+  }
+
   function truncate(s, n) {
     s = String(s ?? '');
     return s.length > n ? s.slice(0, n) + '…' : s;
@@ -1456,7 +1461,7 @@
           p.textContent = '没有非蓝V账号，取消“不看蓝V”再看看。';
         } else if (state.bigCutoff > 0) {
           strong.textContent = '这里没有符合条件的账号';
-          p.textContent = `全部账号的粉丝数都 ≥ ${fmt(state.bigCutoff)}，把「粉丝数过滤」调高再看看。`;
+          p.textContent = `没有粉丝少于 ${fansK(state.bigCutoff)} 的账号，把档位调高再看看。`;
         } else if (state.noLock) {
           strong.textContent = '这里没有非锁推账号';
           p.textContent = '这里都是锁推账号，取消“不看锁推”再看看。';
@@ -1501,7 +1506,7 @@
     if (state.noBlue) bits.push(`非蓝V ${fmt(all.length - blueCount)} 人`);
     if (state.bigCutoff > 0) {
       bits.push(
-        `粉丝 < ${fmt(state.bigCutoff)} 的 ${fmt(
+        `粉丝 < ${fansK(state.bigCutoff)} 的 ${fmt(
           all.filter((u) => u.followers < state.bigCutoff).length,
         )} 人`,
       );
