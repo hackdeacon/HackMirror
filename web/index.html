@@ -37,7 +37,7 @@
     <link rel="apple-touch-icon" href="./icon-192.png" />
 
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AA%9E%3C/text%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="./style.css?v=22" />
+    <link rel="stylesheet" href="./style.css?v=23" />
   </head>
   <body>
     <div class="page-glow" aria-hidden="true"></div>
@@ -174,6 +174,21 @@
                 <span>不看蓝V</span>
               </label>
 
+              <label class="toggle">
+                <input id="no-lock" type="checkbox" />
+                <span>不看锁推</span>
+              </label>
+
+              <label class="toggle">
+                <input id="mark-visited" type="checkbox" />
+                <span>标记已点击</span>
+              </label>
+
+              <label class="toggle">
+                <input id="select-mode" type="checkbox" />
+                <span>多选</span>
+              </label>
+
               <label class="select-wrap">
                 <span class="sr-only">粉丝数过滤</span>
                 <select id="no-big-select" aria-label="粉丝数过滤" title="隐藏粉丝数达到所选档位的账号">
@@ -199,21 +214,6 @@
                   <option value="47500">47.5k</option>
                   <option value="50000">50k</option>
                 </select>
-              </label>
-
-              <label class="toggle">
-                <input id="no-lock" type="checkbox" />
-                <span>不看锁推</span>
-              </label>
-
-              <label class="toggle">
-                <input id="mark-visited" type="checkbox" />
-                <span>标记已点击</span>
-              </label>
-
-              <label class="toggle">
-                <input id="select-mode" type="checkbox" />
-                <span>多选</span>
               </label>
             </div>
 
@@ -264,6 +264,6 @@
       </form>
     </dialog>
 
-    <script src="./app.js?v=22" defer></script>
+    <script src="./app.js?v=23" defer></script>
   </body>
 </html>
