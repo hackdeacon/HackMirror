@@ -660,8 +660,23 @@ body {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 12px 16px;
   margin: 0 0 14px;
+}
+
+.toolbar-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
 }
 
 .toggle {
@@ -715,7 +730,6 @@ select:focus {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-left: auto;
 }
 
 .list-note {
@@ -790,9 +804,10 @@ select:focus {
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 200px;
-  min-width: 160px;
-  margin: 0;
+  flex: 0 0 240px;
+  width: 240px;
+  min-width: 0;
+  margin: 0 0 0 auto;
 }
 
 .search-bar input {
@@ -1122,7 +1137,14 @@ select:focus {
 
   .search-bar {
     flex: 1 1 100%;
+    width: auto;
     min-width: 0;
+    margin-left: 0;
+  }
+
+  .toolbar-right {
+    margin-left: 0;
+    width: 100%;
   }
 
   .stats-grid {
