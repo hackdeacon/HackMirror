@@ -556,6 +556,11 @@ body {
   color: var(--accent-card-value);
 }
 
+.stat-card.accent .stat-sub {
+  color: var(--accent-card-label);
+  opacity: 0.72;
+}
+
 /* Mirror Panel */
 .mirror-panel {
   padding: 24px;

@@ -70,6 +70,7 @@
   const warnBox = $('#warn-box');
   const notbackCount = $('#notback-count');
   const oweCount = $('#owe-count');
+  const mutualCount = $('#mutual-count');
   const blueOnly = $('#blue-only');
   const noBlue = $('#no-blue');
   const noBigSelect = $('#no-big-select');
@@ -1344,8 +1345,15 @@
   function renderStats(scan) {
     const notBackBlue = scan.notBack.filter((u) => u.verified).length;
     const oweBlue = scan.owe.filter((u) => u.verified).length;
+    const mutualList = getMutual(scan);
+    const mutualBlue = mutualList.filter((u) => u.verified).length;
     statsGrid.replaceChildren(
-      statCard('互关', fmt(scan.mutual), 'accent'),
+      statCard(
+        '互关',
+        fmt(mutualList.length),
+        'accent',
+        `蓝V ${fmt(mutualBlue)} · 非蓝V ${fmt(mutualList.length - mutualBlue)}`,
+      ),
       statCard('回关率', pct(scan.rate), 'blue'),
       statCard(
         '没回关你',
@@ -1408,12 +1416,26 @@
     state._filteredKey = '';
   }
 
+  function getMutual(scan) {
+    if (!scan) return [];
+    if (scan._mutualList) return scan._mutualList;
+    const followerIds = new Set((scan.followers || []).map((u) => String(u.id)));
+    scan._mutualList = (scan.following || []).filter((u) => followerIds.has(String(u.id)));
+    return scan._mutualList;
+  }
+
+  function tabList() {
+    if (!state.scan) return [];
+    if (state.tab === 'mutual') return getMutual(state.scan);
+    return state.scan[state.tab] || [];
+  }
+
   function getFiltered() {
     if (!state.scan) return [];
     // 缓存键：tab + blueOnly + noBlue + bigCutoff + noLock + query + sort，扫描数据不变时直接复用
     const key = `${state.tab}|${state.blueOnly}|${state.noBlue}|${state.bigCutoff}|${state.noLock}|${state.query}|${state.sort}`;
     if (state._filteredKey === key && state._filteredCache) return state._filteredCache;
-    let list = state.scan[state.tab] || [];
+    let list = tabList();
     if (state.blueOnly) list = list.filter((u) => u.verified);
     if (state.noBlue) list = list.filter((u) => !u.verified);
     if (state.bigCutoff > 0) list = list.filter((u) => u.followers < state.bigCutoff);
@@ -1434,7 +1456,7 @@
   function renderList() {
     if (!state.scan) return;
 
-    const all = state.scan[state.tab] || [];
+    const all = tabList();
     const filtered = getFiltered();
     const shown = filtered.slice(0, state.limit);
 
@@ -1465,6 +1487,9 @@
         } else if (state.noLock) {
           strong.textContent = '这里没有非锁推账号';
           p.textContent = '这里都是锁推账号，取消“不看锁推”再看看。';
+        } else if (state.tab === 'mutual') {
+          strong.textContent = '还没有互关';
+          p.textContent = '没有找到互相关注的账号。';
         } else if (state.tab === 'notBack') {
           strong.textContent = '全都回关了，道心通明';
           p.textContent = '没有找到关注了但没回关你的账号。';
@@ -1499,7 +1524,9 @@
     const bits = [
       state.tab === 'notBack'
         ? '你关注了但没关注你的，点一行进 TA 的主页。'
-        : '关注了你、你还没回关的，点一行进 TA 的主页。',
+        : state.tab === 'mutual'
+          ? '你们互相关注，点一行进 TA 的主页。'
+          : '关注了你、你还没回关的，点一行进 TA 的主页。',
       `当前 ${fmt(filtered.length)} 人`,
     ];
     if (state.blueOnly) bits.push(`蓝V ${fmt(blueCount)} 人`);
@@ -1566,7 +1593,7 @@
   function selectedUsers() {
     if (!state.scan) return [];
     const map = new Map();
-    for (const list of [state.scan.notBack || [], state.scan.owe || []]) {
+    for (const list of [state.scan.notBack || [], state.scan.owe || [], getMutual(state.scan)]) {
       for (const u of list) map.set(String(u.id), u);
     }
     return [...state.selected].map((id) => map.get(String(id))).filter(Boolean);
@@ -1705,6 +1732,7 @@
 
     notbackCount.textContent = fmt(scan.notBack.length);
     oweCount.textContent = fmt(scan.owe.length);
+    mutualCount.textContent = fmt(getMutual(scan).length);
 
     updateTabs();
     renderList();
@@ -1799,6 +1827,7 @@
     const cov = coverageOf(scan);
     const notBack = sortUsers(scan.notBack, state.sort);
     const owe = sortUsers(scan.owe, state.sort);
+    const mutual = sortUsers(getMutual(scan), state.sort);
     return {
       handle: scan.profile.handle,
       generatedAt: new Date().toISOString(),
@@ -1820,6 +1849,7 @@
         owe: scan.owe.length,
         notBackBlue: scan.notBack.filter((u) => u.verified).length,
         oweBlue: scan.owe.filter((u) => u.verified).length,
+        mutualBlue: mutual.filter((u) => u.verified).length,
         missingFollowing: cov.missingFollowing,
         missingFollowers: cov.missingFollowers,
         followingCoverage: cov.following,
@@ -1831,6 +1861,7 @@
       followers: sortUsers(scan.followers, 'recent').map(compactUser),
       notBack: notBack.map(userToJson),
       owe: owe.map(userToJson),
+      mutual: mutual.map(userToJson),
     };
   }
 
@@ -1844,6 +1875,7 @@
     for (const [list, users] of [
       ['notBack', sortUsers(scan.notBack, state.sort)],
       ['owe', sortUsers(scan.owe, state.sort)],
+      ['mutual', sortUsers(getMutual(scan), state.sort)],
     ]) {
       for (const u of users) {
         rows.push([list, u.id, u.handle, u.name, u.followers, u.verified ? 1 : 0]);
@@ -2184,7 +2216,8 @@
 
   $$('.tab').forEach((tab) => {
     tab.addEventListener('click', () => {
-      state.tab = tab.dataset.tab === 'owe' ? 'owe' : 'notBack';
+      const next = tab.dataset.tab;
+      state.tab = next === 'owe' || next === 'mutual' ? next : 'notBack';
       state.limit = PAGE_SIZE;
       updateTabs();
       renderList();
