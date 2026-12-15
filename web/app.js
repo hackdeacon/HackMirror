@@ -342,9 +342,8 @@
     return Number.isFinite(t) ? Math.max(0, t - Date.now()) : 0;
   }
 
-  async function apiGet(path, { signal, retry404 = false, onStatus } = {}) {
+  async function apiGet(path, { signal, retry404 = false, onStatus, retries = 6 } = {}) {
     const url = API_BASE + path;
-    const retries = 6;
     let lastErr;
 
     for (let attempt = 0; attempt <= retries; attempt++) {
@@ -589,11 +588,11 @@
 
   async function resolveUserIdByStatuses(handle, signal, onStatus) {
     const lower = handle.toLowerCase();
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const data = await apiGet(
           `/2/profile/${encodeURIComponent(handle)}/statuses?with_replies=1&count=50`,
-          { signal, retry404: false, onStatus },
+          { signal, retry404: false, onStatus, retries: 1 },
         );
         for (const r of Array.isArray(data?.results) ? data.results : []) {
           const a = r?.author;
@@ -603,8 +602,8 @@
         }
         return null;
       } catch (e) {
-        if (e?.status !== 404 || attempt >= 2) return null;
-        await sleep(300 * 2 ** attempt, signal);
+        if (e?.status !== 404 || attempt >= 1) return null;
+        await sleep(400, signal);
       }
     }
     return null;
@@ -615,7 +614,7 @@
     let lastErr = null;
 
     // 上游按 handle 解析用户 ID 可能间歇性 404，先短时间重试几次
-    for (let attempt = 0; attempt < 5; attempt++) {
+    for (let attempt = 0; attempt < 4; attempt++) {
       try {
         data = await apiGet(`/2/profile/${encodeURIComponent(handle)}`, {
           signal,
@@ -626,7 +625,7 @@
       } catch (e) {
         if (e?.status !== 404) throw e;
         lastErr = e;
-        if (attempt < 4) {
+        if (attempt < 3) {
           onStatus?.('资料接口 404，重试中…');
           await sleep(300 * 2 ** attempt, signal);
         }
