@@ -587,12 +587,70 @@
   // 抓取
   // -------------------------------------------------------------------------
 
+  async function resolveUserIdByStatuses(handle, signal, onStatus) {
+    const lower = handle.toLowerCase();
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const data = await apiGet(
+          `/2/profile/${encodeURIComponent(handle)}/statuses?with_replies=1&count=50`,
+          { signal, retry404: false, onStatus },
+        );
+        for (const r of Array.isArray(data?.results) ? data.results : []) {
+          const a = r?.author;
+          if (a && String(a.screen_name || '').toLowerCase() === lower && a.id) {
+            return String(a.id);
+          }
+        }
+        return null;
+      } catch (e) {
+        if (e?.status !== 404 || attempt >= 2) return null;
+        await sleep(300 * 2 ** attempt, signal);
+      }
+    }
+    return null;
+  }
+
   async function fetchProfile(handle, signal, onStatus) {
-    const data = await apiGet(`/2/profile/${encodeURIComponent(handle)}`, {
-      signal,
-      retry404: false,
-      onStatus,
-    });
+    let data = null;
+    let lastErr = null;
+
+    // 上游按 handle 解析用户 ID 可能间歇性 404，先短时间重试几次
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        data = await apiGet(`/2/profile/${encodeURIComponent(handle)}`, {
+          signal,
+          retry404: false,
+          onStatus,
+        });
+        break;
+      } catch (e) {
+        if (e?.status !== 404) throw e;
+        lastErr = e;
+        if (attempt < 4) {
+          onStatus?.('资料接口 404，重试中…');
+          await sleep(300 * 2 ** attempt, signal);
+        }
+      }
+    }
+
+    // 仍失败：用 statuses 的作者信息拿到用户 ID，再按 id 查资料
+    if (!data) {
+      const id = await resolveUserIdByStatuses(handle, signal, onStatus);
+      if (id) {
+        try {
+          data = await apiGet(`/2/profile/id:${encodeURIComponent(id)}`, {
+            signal,
+            retry404: false,
+            onStatus,
+          });
+        } catch (e) {
+          if (e?.status !== 404) throw e;
+          lastErr = e;
+        }
+      }
+    }
+
+    if (!data) throw lastErr || new HttpError(404, '查无此人');
     const u = data?.user;
     if (!u) throw new HttpError(404, '查无此人');
 
@@ -619,12 +677,16 @@
     const label = kind === 'following' ? '关注' : '粉丝';
     const users = new Map();
     const lowerBound = profile.lowerBound;
+    // 优先用 id 查列表，避免上游按 handle 解析 ID 失败
+    const profileKey = profile.id
+      ? `id:${encodeURIComponent(profile.id)}`
+      : encodeURIComponent(profile.handle);
 
     const report = () => onProgress?.({ kind, count: users.size, expected });
 
     let initial;
     try {
-      initial = await apiGet(`/2/profile/${encodeURIComponent(profile.handle)}/${kind}`, {
+      initial = await apiGet(`/2/profile/${profileKey}/${kind}`, {
         signal,
         retry404: true,
         onStatus,
@@ -721,7 +783,7 @@
           let data;
           try {
             data = await apiGet(
-              `/2/profile/${encodeURIComponent(profile.handle)}/${kind}?cursor=${encodeURIComponent(rawCursor)}`,
+              `/2/profile/${profileKey}/${kind}?cursor=${encodeURIComponent(rawCursor)}`,
               { signal, retry404: true, onStatus },
             );
           } catch (e) {
@@ -801,7 +863,7 @@
           let data;
           try {
             data = await apiGet(
-              `/2/profile/${encodeURIComponent(profile.handle)}/${kind}?cursor=${encodeURIComponent(cur)}`,
+              `/2/profile/${profileKey}/${kind}?cursor=${encodeURIComponent(cur)}`,
               { signal, retry404: true, onStatus },
             );
           } catch (e) {
